@@ -1,0 +1,10 @@
+**/source_gen/
+**/source_gen.caches/
+**/classes_gen/
+**/test_gen/
+**/test_gen.caches/
+**/test_classes/
+build/
+.mps/workspace.xml
+.mps/shelf/
+.mps/tasks.xml

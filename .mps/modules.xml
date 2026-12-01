@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project version="4">
+  <component name="MPSProject">
+    <projectModules>
+      <modulePath path="$PROJECT_DIR$/languages/protoclin/protoclin.mpl" folder="" />
+      <modulePath path="$PROJECT_DIR$/runtime/protoclin.runtime.msd" folder="" />
+      <modulePath path="$PROJECT_DIR$/sandbox/protoclin.sandbox.msd" folder="" />
+    </projectModules>
+  </component>
+</project>
