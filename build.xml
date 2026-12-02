@@ -1,0 +1,50 @@
+<project name="ProtoClin" default="language">
+  <property environment="env"/>
+  <property name="mps.home" location="${env.MPS_HOME}"/>
+  <path id="mps.tasks">
+    <pathelement location="${mps.home}/lib/ant/lib/ant-mps.jar"/>
+    <pathelement location="${mps.home}/lib/util-8.jar"/>
+  </path>
+  <taskdef resource="jetbrains/mps/build/ant/antlib.xml" classpathref="mps.tasks"/>
+  <target name="runtime">
+    <mkdir dir="build/runtime"/>
+    <javac srcdir="runtime/src" destdir="build/runtime" encoding="UTF-8" release="17" includeantruntime="false">
+      <classpath><pathelement location="${mps.home}/lib/mps-openapi.jar"/></classpath>
+    </javac>
+    <mkdir dir="runtime/lib"/>
+    <jar destfile="runtime/lib/protoclin-runtime.jar" basedir="build/runtime"/>
+  </target>
+  <target name="language" depends="runtime,generate"/>
+  <target name="generate">
+    <generate fork="true" logLevel="info" mpsHome="${mps.home}">
+      <plugin path="${mps.home}/plugins/mps-core" id="jetbrains.mps.core"/>
+      <chunk><module file="runtime/protoclin.runtime.msd"/><module file="languages/protoclin/protoclin.mpl"/></chunk>
+      <jvmargs><arg value="-ea"/><arg value="-Xmx1536m"/></jvmargs>
+      <macro name="mps_home" path="${mps.home}"/>
+    </generate>
+  </target>
+  <target name="sandbox">
+    <generate mpsHome="${mps.home}" logLevel="warn">
+      <plugin path="${mps.home}/plugins/mps-core" id="jetbrains.mps.core"/>
+      <plugin path="${mps.home}/plugins/mps-testing" id="jetbrains.mps.testing"/>
+      <plugin path="${mps.home}/plugins/mps-junit5" id="jetbrains.mps.junit5"/>
+      <repository><module file="languages/protoclin/protoclin.mpl"/><module file="runtime/protoclin.runtime.msd"/></repository>
+      <chunk><module file="sandbox/protoclin.sandbox.msd"/></chunk>
+      <jvmargs><arg value="-ea"/><arg value="-Xmx1536m"/></jvmargs>
+    </generate>
+  </target>
+  <target name="tests">
+    <mkdir dir="build/test-reports"/>
+    <launchtests mpsHome="${mps.home}" reports="build/test-reports" haltOnFailure="true">
+      <plugin path="${mps.home}/plugins/mps-ide" id="jetbrains.mps.ide"/>
+      <plugin path="${mps.home}/plugins/mps-modelchecker" id="jetbrains.mps.ide.modelchecker"/>
+      <plugin path="${mps.home}/plugins/mps-core" id="jetbrains.mps.core"/>
+      <plugin path="${mps.home}/plugins/mps-testing" id="jetbrains.mps.testing"/>
+      <plugin path="${mps.home}/plugins/mps-junit5" id="jetbrains.mps.junit5"/>
+      <project path="${basedir}"/>
+      <testmodules><filelist dir="." files="runtime/protoclin.runtime.msd,languages/protoclin/protoclin.mpl,sandbox/protoclin.sandbox.msd"/></testmodules>
+      <jvmargs><arg value="-ea"/><arg value="-Xmx1536m"/><arg value="-Djna.boot.library.path=${mps.home}/lib/jna/${os.arch}"/></jvmargs>
+    </launchtests>
+  </target>
+  <target name="verify" depends="language,sandbox,tests"/>
+</project>
